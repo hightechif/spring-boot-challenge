@@ -30,13 +30,13 @@ services:
     networks:
       - my-net
     environment:
-      KAFKA_ADVERTISED_HOST_NAME: localhost # development
-#      KAFKA_ADVERTISED_HOST_NAME: host.docker.internal # run on docker
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092 # development
-#      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://host.docker.internal:9092 # run on docker
+      # containers connect to kafka:29092, the host machine to localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
   java-api:
     platform: linux/x86_64
     container_name: java-api
@@ -45,9 +45,11 @@ services:
       - "8080:8080"
     depends_on:
       - mysql
+      - kafka
     environment:
       - MYSQL_HOST=mysql
       - MYSQL_PORT=3306
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
       - MYSQL_ROOT_PASSWORD=admin123
     networks:
       - my-net
