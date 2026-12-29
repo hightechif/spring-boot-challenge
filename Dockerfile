@@ -11,7 +11,7 @@ WORKDIR /tmp/
 RUN mvn clean package -Dmaven.test.skip=true
 
 # For Java 11, try this
-FROM adoptopenjdk/openjdk11:alpine-jre
+FROM bellsoft/liberica-openjdk-alpine:11
 ARG JAR_FILE=target/*.jar
 ARG JAR_NAME=app.jar
 
